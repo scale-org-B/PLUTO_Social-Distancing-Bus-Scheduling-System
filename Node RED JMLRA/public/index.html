@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <title>Pluto Dashboard</title>
+  <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+  <link href="https://fonts.googleapis.com/css?family=Nunito" rel="stylesheet">
+
+  <link href="css/sb-admin-2.min.css" rel="stylesheet">
+  <style>
+    .list-group-item:nth-child(even) {
+      background: rgba(0, 0, 0, .05)
+    }
+  </style>
+</head>
+
+<body id="page-top">
+
+  <!-- Page Wrapper -->
+  <div id="wrapper">
+    <!-- Content Wrapper -->
+    <div id="content-wrapper" class="d-flex flex-column">
+
+      <!-- Main Content -->
+      <div id="content">
+
+        <!-- Topbar -->
+        <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+
+          <!-- Sidebar Toggle (Topbar) -->
+          <div class="h4 m-0">PLUTO</div>
+          <div class="h6 m-0 ml-auto"><strong class="mr-3"><a href="index.html">Home</a></strong>
+            <a href="train.html">Model</a></div>
+
+        </nav>
+        <!-- End of Topbar -->
+
+        <!-- Begin Page Content -->
+        <div class="container">
+
+          <!-- Page Heading -->
+          <!-- <div class="d-sm-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
+          </div> -->
+
+          <!-- Content Row -->
+          <div class="row" id="dashboard">
+
+            <!-- Earnings (Monthly) Card Example -->
+            <div class="col-xl-6 col-md-12 mb-4">
+              <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                  <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                      <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Booked Tickets</div>
+                      <div class="h5 mb-0 font-weight-bold text-gray-800">{{ booked }}</div>
+                    </div>
+                    <div class="col-auto">
+                      <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Earnings (Monthly) Card Example -->
+            <div class="col-xl-6 col-md-12 mb-4">
+              <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                  <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                      <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Left Tickets</div>
+                      <div class="h5 mb-0 font-weight-bold text-gray-800">{{ left }}</div>
+                    </div>
+                    <div class="col-auto">
+                      <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Earnings (Monthly) Card Example -->
+            <div class="col-xl-6 col-md-12 mb-4">
+              <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                  <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                      <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Conversion</div>
+                      <div class="row no-gutters align-items-center">
+                        <div class="col-auto">
+                          <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800">{{ conversion }}%</div>
+                        </div>
+                        <div class="col">
+                          <div class="progress progress-sm mr-2">
+                            <div class="progress-bar bg-info" role="progressbar" :style="{ width: conversion + '%' }">
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-auto">
+                      <i class="fas fa-clipboard-list fa-2x text-gray-300"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pending Requests Card Example -->
+            <div class="col-xl-6 col-md-12 mb-4">
+              <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                  <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                      <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Safe Ratio</div>
+                      <div class="h5 mb-0 font-weight-bold text-gray-800">60%</div>
+                    </div>
+                    <div class="col-auto">
+                      <i class="fas fa-bus fa-2x text-gray-300"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+            <input type="text" class="form-control bg-white shadow border-0 small mb-3" v-model="ftext" placeholder="Search for..." aria-label="Search" aria-describedby="basic-addon2">
+          <div class="card shadow mb-4">
+            <div class="card-header py-3">
+              <h6 class="m-0 font-weight-bold text-primary">Reset Bus Progress</h6>
+            </div>
+            <div class="card-body p-0">
+                <div v-if="data.length === 0" class="list-group-item list-group-item-action rounded-0 border-0">
+                    <div class="row">
+                      <div class="col">
+                        <div>No Match</div>
+                    </div>
+                  </div>
+                </div>
+              <div v-for="i in data" class="list-group-item list-group-item-action rounded-0 border-0"
+                @click="relocate(i.id, i.safe)">
+                <div class="row">
+                  <div class="col">
+                    <div><strong>{{ i.source }} {{ i.destination }}</strong></div>
+                    <div class="text-muted">
+                      {{ new Date(i.time.seconds * 1000).toLocaleTimeString('en-IN', {hour: '2-digit', minute:'2-digit'}).toUpperCase() }}
+                    </div>
+                  </div>
+                  <div class="col" style="width: auto; flex-grow: 0">
+                        <div style="display:block" class="badge badge-secondary mb-2">{{ i.safe - i.seats }} / {{ i.safe }}</div>
+                        <div style="display:block" v-if="i.cam" class="badge badge-success">CAM</div>
+                        <div style="display:block" v-else class="badge badge-danger">CAM</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="card shadow mb-4">
+            <div class="card-header py-3">
+              <h6 class="m-0 font-weight-bold text-primary">Client Bookings</h6>
+            </div>
+            <div class="card-body p-0">
+              <div v-for="i in bdata" class="list-group-item list-group-item-action rounded-0 border-0" @click="remove(i.id)">
+                <div class="row">
+                  <div class="col">
+                    <div><strong>{{ i.source }} {{ i.destination }}</strong></div>
+                    <div>{{ i.client }}</div>
+                    <div class="text-muted">{{ new Date(i.time.seconds * 1000).toLocaleTimeString().toUpperCase() }}
+                    </div>
+                  </div>
+                  <div class="col" style="width: auto; flex-grow: 0"><span
+                      class="badge badge-secondary">{{ i.passengers }}</span></div>
+                </div>
+              </div>
+            </div>
+            <div v-if="bdata.length === 0" class="list-group-item list-group-item-action rounded-0 border-0">
+                <div class="row">
+                  <div class="col">
+                    <div>No Bookings Yet</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- End of Main Content -->
+
+        <!-- Footer -->
+        <footer class="sticky-footer bg-white">
+          <div class="container my-auto">
+            <div class="copyright text-center my-auto">
+              <span>Pluto Dash 2020</span>
+            </div>
+          </div>
+        </footer>
+        <!-- End of Footer -->
+
+      </div>
+      <!-- End of Content Wrapper -->
+
+    </div>
+    <!-- End of Page Wrapper -->
+
+    <!-- Scroll to Top Button-->
+    <a class="scroll-to-top rounded" href="#page-top">
+      <i class="fas fa-angle-up"></i>
+    </a>
+  </div>
+
+  <!-- Bootstrap core JavaScript-->
+  <script src="vendor/jquery/jquery.min.js"></script>
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Core plugin JavaScript-->
+  <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+
+  <!-- Custom scripts for all pages-->
+  <script src="js/sb-admin-2.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/vue/dist/vue.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/7.15.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/7.15.1/firebase-firestore.js"></script>
+  <script>
+    firebase.initializeApp({
+      apiKey: 'AIzaSyBr8auyE3enhMQrZJ7ndiPp7bia_b1mnLE',
+      authDomain: 'pluto-2f203.firebaseapp.com',
+      databaseURL: 'https://pluto-2f203.firebaseio.com',
+      projectId: 'pluto-2f203',
+      appId: '1:1043081025436:web:d04dfc01127e1dfba65a59'
+    })
+
+    const vue = new Vue({
+      el: '#wrapper',
+      data: {
+        data: [],
+        bdata: [],
+        booked: 0,
+        left: 0,
+        conversion: 0,
+        ftext: '',
+        copy: null
+      },
+      watch: {
+        ftext: function (text) {
+            if (!text) return vue.data = vue.copy
+            vue.data = vue.copy.filter(e => (e.source + ' ' + e.destination).toLowerCase().includes(text.toLowerCase()))
+        }
+      },
+      methods: {
+        relocate: function (id, safe) {
+          if (!confirm('Confirm Reset?')) return
+          firebase.firestore().collection('schedule').doc(id).update({ seats: safe })
+        },
+        remove: function (id) {
+          if (!confirm('Confirm Deletion?')) return
+          firebase.firestore().collection('booking').doc(id).delete()
+        }
+      }
+    })
+    
+    const base128ToBytes = (base128str) => {
+        let c= "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz¼½ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ" 
+        dfout = base128str.split('').map(x=>c.indexOf(x));
+        let dfbits = [];
+        let bits = (n,b=8) => [...Array(b)].map((x,i)=>n>>i&1);
+        dfout.map(x=> dfbits.push(...bits(x,7) ));
+
+        let dfbytes=[]; 
+        let m1 = dfbits.length%8 ? 1 : 0;
+        for(let i =0; i<dfbits.length/8-m1; i++) { 
+            dfbytes.push(parseInt(dfbits.slice(i*8, i*8+8).reverse().join(''),2))  
+        }; 
+        return dfbytes[dfbytes.length - 1] % 2 === 1;
+    }
+
+    firebase.firestore().collection('schedule').onSnapshot(qs => {
+      vue.copy = qs.docs.map(e => ({ id: e.id, ...e.data() }))
+      vue.copy = vue.copy.map(e => ({ ...e, safe: Math.floor(0.6 * e.total), cam: base128ToBytes(e.id) }))
+
+      vue.data = vue.ftext
+      ? vue.copy.filter(e => (e.source + ' ' + e.destination).toLowerCase().includes(vue.ftext.toLowerCase()))
+      : vue.copy
+
+      vue.total = vue.copy.reduce((p, c) => p + c.safe, 0)
+      vue.left = vue.copy.reduce((p, c) => p + c.seats, 0)
+      vue.booked = vue.total - vue.left
+      vue.conversion = parseFloat(vue.booked * 100 / vue.total).toFixed(2)
+    })
+
+    firebase.firestore().collection('booking').onSnapshot(qs => {
+      vue.bdata = qs.docs.map(e => ({ id: e.id, ...e.data() }))
+    })
+  </script>
+</body>
+
+</html>
